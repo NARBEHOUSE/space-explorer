@@ -1379,8 +1379,7 @@ NSE.UI = (function () {
             'Everywhere you visit goes in your *Logbook*, with a picture and every creature you scanned. You can visit any of them again.',
             'The *Field Guide*, in the Logbook, collects every kind of world, landscape, star, animal, plant and civilisation you find. *Scan* animals and plants to identify them. Some sights are rare: comets, star whales, golden creatures and more. Can you find them all?'
         ];
-        lines.push(autoOn() ? 'The highlight moves by itself. *Enter* chooses.'
-            : '*Tap Space* to move the highlight and *hold Space* to go back. *Enter* chooses.');
+        lines.push(window.NarbeSwitchInput.menuHint());
         lines.push('*Pause* is always there, at the top right. There is no score, no timer and nothing to lose.');
         return lines;
     }
@@ -1401,7 +1400,16 @@ NSE.UI = (function () {
             document.removeEventListener('pointerdown', onPress, true);
             NSE.Input.setEnabled(true);
         };
-        const onPress = function () { NSE.Voice.cancel(); release(); };
+        const onPress = function (event) {
+            // The switch stopping the reading must not also select Read again.
+            if (event.type === 'keydown' && ['Enter', 'NumpadEnter', 'Space'].includes(event.code)) {
+                event.preventDefault();
+                event.stopImmediatePropagation();
+                if (event.repeat) return;
+            }
+            NSE.Voice.cancel();
+            release();
+        };
         NSE.Input.setEnabled(false);
         const timer = setTimeout(release, Math.ceil(text.length / 13 * 1000) + 800);
         Promise.resolve(ticket.finished).then(function (r) { if (r && r.reason !== 'timeout') release(); });
@@ -1452,7 +1460,7 @@ NSE.UI = (function () {
                 action: () => s.cycle('highlightColorIndex', s.HIGHLIGHT_COLORS.length), after: () => 'Highlight color, ' + s.highlightColorName() + '.' },
             { id: 'auto', label: 'Auto Scan', value: () => autoOn() ? 'On — One Switch' : 'Off — Two Switches',
                 action: () => { try { sm().toggleAutoScan(); } catch (e) { /* none */ } },
-                after: () => autoOn() ? 'Auto scan on. One switch. The highlight moves by itself and Enter chooses.' : 'Auto scan off. Two switches. Space moves the highlight and Enter chooses.' },
+                after: () => window.NarbeSwitchInput.autoHint() },
             { id: 'speed', label: 'Scan Speed', value: speedLabel, action: () => { try { sm().cycleScanSpeed(); } catch (e) { /* none */ } },
                 after: () => 'Scan speed, ' + speedLabel() + '.' },
             { id: 'sound', label: 'Sound Effects', value: () => onOff(s.get('sound')), action: () => { s.toggle('sound'); NSE.Sound.sample(); },

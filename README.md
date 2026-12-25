@@ -6,6 +6,10 @@ planets and moons. No combat, no score, no timer and nothing to lose. Three.js r
 `vendor/` because the hub runs offline. Listed in both hubs' `games.json` (id `narbespaceexplorer`,
 picture `images/games/narbespaceexplorer.png`) and on the website's home page since 2026-11-20.
 
+## Hub switch controls
+
+Use **Scan** (Space by default) to move the highlight and **Select** (Enter) to choose. With **Auto Scan**, the highlight moves for you. In [Hub Settings](https://narbehouse.github.io/bennyshub/), you can change the buttons and choose whether a tap acts on press or on release. With **On Press** or hold shortcuts off, each tap acts once. To turn off Auto Scan in a game, select the same setting again to confirm.
+
 ## Status
 
 All five steps of the doc's "First Version Scope" are built: one galaxy (and then endless more)
@@ -132,9 +136,7 @@ GPU, on real switches or with real speakers yet.
 - **Sound uses no Web Audio.** The doc asks for the Web Audio API; ACCESSIBILITY.md section 5 forbids it
   (an AudioContext can take down the Electron renderer). Everything is synthesised in JS into WAVs
   and played through SafeAudio / plain `<audio>` (`js/sound.js`, from Build n Ride).
-- **Key remapping is left out.** The hub contract is two keys, Space and Enter, with a shared
-  input guard and sensitivity filter (ACCESSIBILITY.md sections 2 and 4); switch interfaces are set up on
-  their own hardware. Remapping would bypass the guard.
+- **Button reassignment** comes from the Hub. The same input guard and sensitivity setting apply to assigned buttons.
 - **Pause is always a scan choice; no hold gestures anywhere** (section 12's direction, and many
   players cannot rely on taps or timed holds).
 - **Auto Scan, Scan Speed, Text to Speech and Voice** are the hub's shared managers, also in the
